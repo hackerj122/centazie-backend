@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>{{ title|default:"Swagger UI" }}</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    {# Load default Swagger UI styles #}
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.15.5/swagger-ui.css">
+    
+    <style>
+      /* Base resets */
+      html { box-sizing: border-box; overflow: -moz-scrollbars-vertical; overflow-y: scroll; }
+      *, *:before, *:after { box-sizing: inherit; }
+      body { margin: 0; background: #fafafa; }
+      
+
+      /* Dark Mode Overrides (injected manually using CSS filter tricks or scoped styles) */
+      @media (prefers-color-scheme: dark) {
+        body { background: #1b1b1b; color: #fff; }
+        
+        /* A smart CSS trick to invert Swagger colors while preserving hues for Syntax Highlighting */
+        #swagger-ui {
+          filter: invert(88%) hue-rotate(180deg);
+        }
+        
+        /* Stop double-inverting images and specific elements if necessary */
+        .swagger-ui .opblock .opblock-summary-method {
+            filter: invert(100%) hue-rotate(180deg);
+        }
+        .swagger-ui svg {
+            filter: invert(100%) hue-rotate(180deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="swagger-ui"></div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.15.5/swagger-ui-bundle.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.15.5/swagger-ui-standalone-preset.js"></script>
+    <script>
+      const ui = SwaggerUIBundle({
+        url: "{{ schema_url }}",
+        dom_id: '#swagger-ui',
+        presets: [
+          SwaggerUIBundle.presets.apis,
+          SwaggerUIStandalonePreset
+        ],
+        layout: "BaseLayout",
+        requestInterceptor: (request) => {
+          request.headers['X-CSRFToken'] = "{{ csrf_token }}"
+          return request;
+        }
+      })
+    </script>
+  </body>
+</html>
